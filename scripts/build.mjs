@@ -77,23 +77,35 @@ async function loadData() {
 
   // Most used languages: code size across the repos the owner has, private
   // ones included, which is what github-readme-stats measures too.
+  // This repo is left out: its script would only count itself as JavaScript.
   const size = {}, color = {};
-  let after = null;
+  let privateRepos = 0, after = null;
   do {
     const { viewer } = await gql(
       `query($after: String) { viewer { repositories(ownerAffiliations: OWNER, isFork: false, first: 100, after: $after) {
         pageInfo { hasNextPage endCursor }
-        nodes { languages(first: 20, orderBy: { field: SIZE, direction: DESC }) { edges { size node { name color } } } }
+        nodes { nameWithOwner isPrivate languages(first: 20, orderBy: { field: SIZE, direction: DESC }) { edges { size node { name color } } } }
       } } }`,
       { after }
     );
-    for (const repo of viewer.repositories.nodes)
+    for (const repo of viewer.repositories.nodes) {
+      if (repo.nameWithOwner === `${LOGIN}/${LOGIN}`) continue;
+      if (repo.isPrivate) privateRepos++;
       for (const e of repo.languages.edges) {
         size[e.node.name] = (size[e.node.name] || 0) + e.size;
         color[e.node.name] = e.node.color;
       }
+    }
     after = viewer.repositories.pageInfo.hasNextPage ? viewer.repositories.pageInfo.endCursor : null;
   } while (after);
+
+  // Every repo behind these numbers is private. A token that sees none of them
+  // would publish a language card built from nothing, so stop and keep the last
+  // good images up instead.
+  if (privateRepos === 0)
+    throw new Error(
+      `PROFILE_TOKEN sees none of ${LOGIN}'s private repos: use a classic token with the repo scope`
+    );
 
   return { since, thisYear, lastYear: base.user.contributionsCollection.contributionCalendar, perYear, size, color };
 }
@@ -258,7 +270,6 @@ function terminal(theme) {
 const BADGE_ICONS = {
   site: `<circle cx="9" cy="9" r="7.2" stroke="currentColor" stroke-width="1.6"/><ellipse cx="9" cy="9" rx="3.2" ry="7.2" stroke="currentColor" stroke-width="1.6"/><path d="M2 9h14" stroke="currentColor" stroke-width="1.6"/>`,
   linkedin: `<rect x="1" y="1" width="16" height="16" rx="3.5" fill="currentColor"/><text x="9" y="13.4" font-size="11" font-weight="600" fill="${SLATE}" text-anchor="middle">in</text>`,
-  email: `<rect x="1.5" y="3.5" width="15" height="11" rx="2" stroke="currentColor" stroke-width="1.6"/><path d="m2.5 5 6.5 5 6.5-5" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>`,
   resume: `<path d="M4 1.8h6.5L14 5.3v10.9H4z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M6.8 9h4.4M6.8 12h4.4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>`,
 };
 function badge(iconKey, label) {
@@ -409,14 +420,10 @@ if (!TOKEN) {
   process.exit(1);
 }
 const s = computeStats(await loadData());
-// A token that cannot see the private repos finds no languages at all. Stop
-// here so the last good images stay up instead of an empty language card.
-if (s.languages.length === 0)
-  throw new Error("No language data: give PROFILE_TOKEN read access to all of baskittisak's repositories");
+if (s.languages.length === 0) throw new Error("No language data in any of the repos PROFILE_TOKEN can see");
 const files = {
   "badge-site.svg": badge("site", PROFILE.website),
   "badge-linkedin.svg": badge("linkedin", "LinkedIn"),
-  "badge-email.svg": badge("email", "Email"),
   "badge-resume.svg": badge("resume", "Resume"),
 };
 for (const theme of THEMES) {
