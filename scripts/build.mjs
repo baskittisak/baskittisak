@@ -32,7 +32,7 @@ const STACK = [
   ["Frontend", ["React.js", "Next.js", "Angular", "React Native", "Ant Design", "MUI"]],
   ["Backend & CMS", ["Node.js", "Express.js", "NestJS", "WordPress"]],
   ["Databases", ["PostgreSQL", "MySQL", "MongoDB"]],
-  ["Cloud & DevOps", ["AWS", "Docker", "GitHub", "Bitbucket", "CI/CD"]],
+  ["Cloud & DevOps", ["AWS", "Docker", "Nginx", "Kong", "GitHub", "Bitbucket", "CI/CD"]],
   ["Testing & API Tools", ["k6", "Postman", "Apidog", "Swagger"]],
 ];
 
@@ -289,7 +289,6 @@ function languages(s, theme) {
   const p = PAL[theme], W = 1200, H = 196, list = s.languages;
   let out = panel(0, W, H, p);
   out += T(40, 62, "Most used languages", { w: 600, size: 26, fill: p.fg });
-  out += T(W - 40, 62, "My own repos, by code size", { w: 400, size: 16, fill: p.faint, anchor: "end" });
   const x0 = 40, x1 = W - 40, by = 90, bh = 20, total = list.reduce((a, l) => a + l.pct, 0) || 1;
   let x = x0, bars = "";
   list.forEach((l, i) => {
