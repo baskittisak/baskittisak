@@ -10,7 +10,6 @@
 <p align="center">
 <a href="https://basbubie.com"><img src="assets/badge-site.svg" alt="basbubie.com"></a>
 <a href="https://www.linkedin.com/in/baskts/"><img src="assets/badge-linkedin.svg" alt="LinkedIn"></a>
-<a href="mailto:bas.kts14@gmail.com"><img src="assets/badge-email.svg" alt="Email"></a>
 <a href="https://drive.google.com/file/d/1C4AYpT09ZgtWGlGvnsvVFwrNCQNih9lr"><img src="assets/badge-resume.svg" alt="Resume"></a>
 </p>
 
