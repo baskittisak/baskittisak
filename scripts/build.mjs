@@ -204,8 +204,11 @@ const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replac
 const svg = (w, h, inner, { fonts = [], css = "" } = {}) =>
   `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" fill="none">` +
   `<style>${fontCss(fonts)}text{font-family:'Prompt',sans-serif}${css}</style>${inner}</svg>`;
-const T = (x, y, s, { w = 400, size = 20, fill, anchor, style } = {}) =>
-  `<text x="${r(x)}" y="${r(y)}" font-weight="${w}" font-size="${size}" fill="${fill}"${anchor ? ` text-anchor="${anchor}"` : ""}${style ? ` style="${style}"` : ""}>${esc(s)}</text>`;
+// halo: a stroke in the card colour painted under the glyphs, so a label stays
+// readable where the day's data happens to run a line through it.
+const T = (x, y, s, { w = 400, size = 20, fill, anchor, style, halo } = {}) =>
+  `<text x="${r(x)}" y="${r(y)}" font-weight="${w}" font-size="${size}" fill="${fill}"${anchor ? ` text-anchor="${anchor}"` : ""}` +
+  `${halo ? ` stroke="${halo}" stroke-width="7" stroke-linejoin="round" paint-order="stroke"` : ""}${style ? ` style="${style}"` : ""}>${esc(s)}</text>`;
 const panel = (x, w, H, p) =>
   `<rect x="${x + 1}" y="1" width="${w - 2}" height="${H - 2}" rx="18" fill="${p.bg}" stroke="${p.border}" stroke-width="2"/>`;
 const REDUCED = `@media (prefers-reduced-motion:reduce){*{animation:none!important}}`;
@@ -402,11 +405,11 @@ function activity(s, theme) {
   const [px, py] = P[peakI], peakLabel = `Busiest week, ${weeks[peakI].n}`, pw = measure(peakLabel, 500, 16);
   const plx = Math.min(Math.max(px, x0 + pw / 2), x1 - pw / 2);
   out += `<g style="animation:show .4s ease ${r(drawAt + drawDur * 0.9)}s both"><circle cx="${r(px)}" cy="${r(py)}" r="6" fill="${p.accentInk}"/>` +
-    T(plx, py - 18, peakLabel, { w: 500, size: 16, fill: p.body, anchor: "middle" }) + `</g>`;
+    T(plx, py - 18, peakLabel, { w: 500, size: 16, fill: p.body, anchor: "middle", halo: p.bg }) + `</g>`;
   const [ex, ey] = P.at(-1), endAt = r(drawAt + drawDur);
   out += `<circle class="ping" cx="${r(ex)}" cy="${r(ey)}" r="6" fill="none" stroke="${p.accentInk}" stroke-width="2.5" style="animation:ping 2.2s ease-out ${endAt}s infinite"/>`;
   out += `<circle cx="${r(ex)}" cy="${r(ey)}" r="6" fill="${p.accentInk}" style="animation:show .3s ease ${endAt}s both"/>`;
-  out += T(ex, ey - 18, "This week", { w: 500, size: 15, fill: p.faint, anchor: "end", style: `animation:show .4s ease ${endAt}s both` });
+  out += T(ex, ey - 18, "This week", { w: 500, size: 15, fill: p.faint, anchor: "end", halo: p.bg, style: `animation:show .4s ease ${endAt}s both` });
   const css =
     `@keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}${SHOW}` +
     `.ping{transform-box:fill-box;transform-origin:center;opacity:0}` +
